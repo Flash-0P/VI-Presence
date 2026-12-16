@@ -1,38 +1,100 @@
+<div align="center">
+
+<img src="images/lucia.png" width="88" alt="Lucia"> <img src="images/jason.png" width="88" alt="Jason">
+
 # VI-Presence
 
-Discord Rich Presence for GTA VI on the **VODKA** runner. It's a single DLL and needs no other mods.
+**Discord Rich Presence for GTA VI.**
 
-```
-Grand Theft Auto VI
-Playing as Lucia          (Jason/Lucia icon in the corner, switches with you)
-Mission: Credit Check     (or "Exploring Vice City")
-```
+Shows your friends what you're up to in Leonida: the mission you're on, and whether you're playing as Jason or Lucia.
+It's one small DLL with no other mods needed.
+
+[**Download**](https://github.com/IkBrian/VI-Presence/releases/latest) ·
+[Install](#install) ·
+[What it shows](#what-it-shows) ·
+[Build from source](#build-from-source)
+
+[![Release](https://img.shields.io/github/v/release/IkBrian/VI-Presence?style=flat-square&color=c9349b&label=release)](https://github.com/IkBrian/VI-Presence/releases/latest)
+[![License](https://img.shields.io/github/license/IkBrian/VI-Presence?style=flat-square&color=ff9b55)](LICENSE)
+![C++](https://img.shields.io/badge/C++-00599C?style=flat-square&logo=cplusplus&logoColor=white)
+![Discord](https://img.shields.io/badge/Discord_RPC-5865F2?style=flat-square&logo=discord&logoColor=white)
+
+<img src="docs/preview-lucia.png" width="420" alt="Exploring Leonida, playing as Lucia">
+<img src="docs/preview-jason.png" width="420" alt="Mission: Credit Check, playing as Jason">
+
+<sub>Preview mockups of the Discord card.</sub>
+
+</div>
+
+> [!IMPORTANT]
+> The live game info (character and missions) needs the Xbox Series ("Scarlett") build **1.0.2.1**. On any other
+> build, VI-Presence still shows that you're playing GTA VI, with a timer.
+>
+> Made for **VODKA by Skuza**. Other runners haven't been tested, but should work if they run the same build and can
+> load a DLL into the game.
 
 ## Install
 
-1. Download `VI-Presence.dll` from [Releases](../../releases).
-2. Put it in the `mods` folder next to `vodka.exe`.
-3. Start the game with the Discord desktop app open. Activity sharing must be on.
+1. Download `VI-Presence.dll` from the [latest release](https://github.com/IkBrian/VI-Presence/releases/latest).
+2. Put it in the `mods` folder next to VODKA: `VODKA\mods\VI-Presence.dll`.
+3. Have the **Discord desktop app** open, with *Settings → Activity Privacy → Share your detected activities* on.
+4. Start the game through VODKA as usual. Your status appears within a few seconds.
+
+To remove it, close the game and delete `VI-Presence.dll` from the `mods` folder.
 
 ## What it shows
 
-| When | Status |
-|---|---|
-| Main menu / loading | In the main menu |
-| In game | Playing as Jason / Lucia, with a character icon |
-| Free roam | Exploring *city* (Leonida when the zone isn't known) |
-| Mission | Mission: *title* (On a mission for missions not in the list) |
+| In the game | Line 2 | Line 3 | Corner icon |
+| --- | --- | --- | --- |
+| Main menu / loading | In the main menu | | |
+| Free roam | Exploring Leonida | Playing as Jason / Lucia | Jason / Lucia |
+| Mission | Mission: *name* | Playing as Jason / Lucia | Jason / Lucia |
 
-Character, mission and zone only work on game build **1.0.2.1**. On other builds the mod shows the basic presence. It only reads game memory, and every read is checked first. It never writes to the game.
+- **Character switch:** the status and icon follow you within about 2 seconds of switching between Jason and Lucia.
+- **Mission names:** 105 story missions are known by name. Any other mission shows as *On a mission*.
+- **Timer:** counts from when you started the game.
+- **Closing:** your status clears as soon as you close the game.
 
-A log is written to `mods\VI-Presence.log`.
+## Safe by design
 
-## Build
+- **Read-only:** it only reads game memory. It never writes to the game, hooks it or calls game code.
+- **Checked reads:** before trusting an address, it checks that the game's own instructions at that spot are exactly as
+  expected. If anything doesn't match, it falls back to the basic presence instead of guessing.
+- **Local only:** it talks to Discord through the Discord app on your PC. It has no internet code of its own and
+  collects nothing.
+- **Logging:** a log is written to `mods\VI-Presence.log`.
 
-Needs Visual Studio Build Tools (C++). Edit the settings at the top of `VI-Presence.cpp`, then run `build.bat`.
-Paths in `build.bat` point to the author's PC, so adjust them.
+## Build from source
+
+You need Visual Studio (or the Build Tools) with the **C++ desktop** workload.
+
+```bat
+build.bat
+```
+
+This creates `VI-Presence.dll`. To install it straight into VODKA, set `VODKA_DIR` first:
+
+```bat
+set VODKA_DIR=C:\Games\VODKA
+build.bat
+```
+
+All the text, images and the Discord app ID are settings at the top of [`VI-Presence.cpp`](VI-Presence.cpp).
+Mission titles live in [`missions.h`](missions.h).
+
+## Roadmap
+
+- [ ] *Exploring [city]*: the area you're in (Vice City, Hamlet, Key Lento…)
 
 ## Credits
 
-Game memory research and the mission table come from [VISE](https://github.com/letilav0/VISE) (MIT); see `THIRD_PARTY_NOTICES.txt`.
-Not affiliated with Rockstar Games. Character art © Rockstar Games.
+- Game memory research and the mission list come from **[VISE](https://github.com/letilav0/VISE)** (MIT). See
+  [`THIRD_PARTY_NOTICES.txt`](THIRD_PARTY_NOTICES.txt).
+- Made by **[IkBrian](https://github.com/IkBrian)**. Also see **[VI Trainer](https://github.com/IkBrian/VI-Trainer)**.
+
+<sub>VI-Presence is a fan project and isn't affiliated with Rockstar Games or Take-Two Interactive. Grand Theft Auto,
+GTA VI and the character art are trademarks and © of Rockstar Games.</sub>
+
+## License
+
+[MIT](LICENSE)

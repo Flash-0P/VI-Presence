@@ -15,21 +15,13 @@ static const char* JasonImage    = "https://raw.githubusercontent.com/IkBrian/VI
 static const char* LuciaImage    = "https://raw.githubusercontent.com/IkBrian/VI-Presence/main/images/lucia.png"; // same, for Lucia
 static const char* JasonName     = "Jason Duval";        // badge hover text
 static const char* LuciaName     = "Lucia Caminos";
-static const char* MenuText      = "In the main menu";   // shown before you're in the game world
-static const char* JasonText     = "Playing as Jason";   // first line
+// Line 1 is the game name. Line 2 is what you're doing, line 3 is who you're playing.
+static const char* MenuText      = "In the main menu";   // line 2 before you're in the game world
+static const char* MissionFormat = "Mission: %s";        // line 2; %s = mission title
+static const char* MissionText   = "On a mission";       // line 2, mission running but its name isn't known
+static const char* ExploringText = "Exploring Leonida";  // line 2 in free roam
+static const char* JasonText     = "Playing as Jason";   // line 3
 static const char* LuciaText     = "Playing as Lucia";
-static const char* MissionFormat = "Mission: %s";        // second line; %s = mission title
-static const char* MissionText   = "On a mission";       // mission running but its name isn't known
-static const char* ExploringFormat = "Exploring %s";     // %s = city, or DefaultPlace
-static const char* DefaultPlace  = "Leonida";
-// Minimap zone names to try (the game only stores their joaat hash). Unknown zone hashes are logged.
-static const char* Places[][2] = {
-    {"vice", "Vice City"}, {"vice_city", "Vice City"}, {"vicecity", "Vice City"},
-    {"keys", "the Leonida Keys"}, {"leonida_keys", "the Leonida Keys"},
-    {"gellhorn", "Port Gellhorn"}, {"port_gellhorn", "Port Gellhorn"},
-    {"grassrivers", "Grassrivers"}, {"grass_rivers", "Grassrivers"},
-    {"ambrosia", "Ambrosia"}, {"kalaga", "Mount Kalaga"}, {"mount_kalaga", "Mount Kalaga"},
-};
 static const DWORD PollMs        = 2000;  // how often the game is checked for changes
 static const DWORD RefreshMs     = 15000; // resend at least this often; also reconnects after a Discord restart
 // ------------------
@@ -40,9 +32,7 @@ static const DWORD GameTimestamp    = 0x6AF783D4;
 static const DWORD PartnerGetterRva = 0x045174B0; // PLAYER::_GET_PARTNER_PLAYER_CHARACTER_HASH: mov rax,[rip+d]; test rax,rax; je; mov eax,[rax+138h]; ret
 static const DWORD MissionSetterRva = 0x03E95DE0; // SET_MISSION_FLAG setter: cmp [rip+d],cl; je +6; mov [rip+d],cl; ret
 static const DWORD JasonHash = 0x072B3FF4, LuciaHash = 0xD058819F; // persChar hashes
-static const DWORD MinimapMgrRva  = 0x074FC260; // g_minimapMgr pointer; current zone joaat at +0x490 (getter 0x00B83FC0)
 static const DWORD ThreadArrayRva = 0x09DF7858; // GtaThread** (u16 count at +8); walked by the thread iterator at 0x01CD35B0
-static const DWORD WorldHash = 0x9099ABE4;      // joaat("world"), the minimap's "no zone" value
 static BYTE* gameBase;
 static BYTE* partnerMgrPtr; // address of the g_PlayerStoryMgr pointer
 static BYTE* missionFlag;   // u8, non-zero while a mission runs
@@ -143,36 +133,21 @@ static const char* MissionName()
     return "";
 }
 
-static std::string Place()
-{
-    BYTE* mgr = nullptr; DWORD zone = 0;
-    if (!SafeCopy(&mgr, gameBase + MinimapMgrRva, 8) || !mgr || !SafeCopy(&zone, mgr + 0x490, 4) || zone == WorldHash) return DefaultPlace;
-    for (auto& p : Places) if (Joaat(p[0]) == zone) return p[1];
-    static DWORD logged;
-    if (zone != logged) { char b[48]; snprintf(b, sizeof b, "unknown minimap zone 0x%08X", zone); Log(b); logged = zone; }
-    return DefaultPlace;
-}
-
-static std::string Format(const char* fmt, const std::string& value)
-{
-    char b[256]; snprintf(b, sizeof b, fmt, value.c_str());
-    return b;
-}
-
+// details = line 2 (doing), state = line 3 (who).
 struct Presence { std::string details, state; const char* image; const char* imageText; };
 
 static Presence Read()
 {
     char who = gameBase ? Character() : 0;
     if (!who) return { MenuText, "", "", "" }; // no protagonist yet = main menu (or a loading screen)
-    Presence p{ who == 'J' ? JasonText : LuciaText, "", who == 'J' ? JasonImage : LuciaImage, who == 'J' ? JasonName : LuciaName };
+    Presence p{ ExploringText, who == 'J' ? JasonText : LuciaText, who == 'J' ? JasonImage : LuciaImage, who == 'J' ? JasonName : LuciaName };
     BYTE onMission = 0;
     if (missionFlag && SafeCopy(&onMission, missionFlag, 1) && onMission)
     {
         const char* name = MissionName();
-        p.state = *name ? Format(MissionFormat, name) : MissionText;
+        if (*name) { char b[256]; snprintf(b, sizeof b, MissionFormat, name); p.details = b; }
+        else p.details = MissionText;
     }
-    else if (missionFlag) p.state = Format(ExploringFormat, Place());
     return p;
 }
 
@@ -268,7 +243,7 @@ static long long ProcessStartUnixMs()
 static DWORD WINAPI Run(LPVOID)
 {
     Log("started");
-    if (Joaat("WORLD") != WorldHash) Log("BUG: joaat self-check failed, zone and mission names won't match");
+    if (Joaat("WORLD") != 0x9099ABE4) Log("BUG: joaat self-check failed, zone and mission names won't match");
     long long start = ProcessStartUnixMs();
     std::string shown = "\n"; // impossible value, so the first pass always sends
     DWORD lastSend = 0;
