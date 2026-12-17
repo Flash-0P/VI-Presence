@@ -19,7 +19,12 @@ static const char* LuciaName     = "Lucia Caminos";
 static const char* MenuText      = "In the main menu";   // line 2 before you're in the game world
 static const char* MissionFormat = "Mission: %s";        // line 2; %s = mission title
 static const char* MissionText   = "On a mission";       // line 2, mission running but its name isn't known
-static const char* ExploringText = "Exploring Leonida";  // line 2 in free roam
+static const char* ExploringText = "Exploring Leonida";      // line 2 in free roam, on foot
+static const char* DrivingText   = "Driving through Leonida"; // in a car, bike or other land vehicle
+static const char* FlyingText    = "Flying through Leonida";  // in a plane, helicopter or blimp
+static const char* SailingText   = "Sailing through Leonida"; // in a boat or canoe
+static const char* WantedFormat  = "%s \xC2\xB7 %s";    // line 3 while wanted: who, then the stars (U+00B7 middle dot)
+static const char* StarText      = "\xE2\x98\x85";       // one wanted star (U+2605)
 static const char* JasonText     = "Playing as Jason";   // line 3
 static const char* LuciaText     = "Playing as Lucia";
 static const DWORD PollMs        = 2000;  // how often the game is checked for changes
@@ -33,6 +38,12 @@ static const DWORD PartnerGetterRva = 0x045174B0; // PLAYER::_GET_PARTNER_PLAYER
 static const DWORD MissionSetterRva = 0x03E95DE0; // SET_MISSION_FLAG setter: cmp [rip+d],cl; je +6; mov [rip+d],cl; ret
 static const DWORD JasonHash = 0x072B3FF4, LuciaHash = 0xD058819F; // persChar hashes
 static const DWORD ThreadArrayRva = 0x09DF7858; // GtaThread** (u16 count at +8); walked by the thread iterator at 0x01CD35B0
+static const DWORD PlayerPedRva   = 0x0AB56E38; // CPed* of the local player (read by 0x004B0330, behind PLAYER_PED_ID)
+// Entity components: an entity's id (+0x9C) picks a row; row*stride+column gives a u16 slot in an index table, and the
+// slot picks an entry in that column's array (base/stride in the tables object). Same reads as 0x04F68B80 / 0x04DD7540.
+static const DWORD CompStrideRva = 0x0ABBEECC, CompIndexRva = 0x0ABBEED8, CompTablesRva = 0x0ABBEEE8;
+static const DWORD VehicleColumn = 0x47, VehicleTable = 0x470; // ped's vehicle link: +0x10 bit 0x20 = in a vehicle, +0x898 = CVehicle*
+static const DWORD WantedColumn  = 0x4A, WantedTable  = 0x4A0; // ped's law data: +0x5F2C = wanted level 0..6 (GET_PLAYER_WANTED_LEVEL)
 static BYTE* gameBase;
 static BYTE* partnerMgrPtr; // address of the g_PlayerStoryMgr pointer
 static BYTE* missionFlag;   // u8, non-zero while a mission runs
@@ -133,6 +144,41 @@ static const char* MissionName()
     return "";
 }
 
+// The component entry of an entity for one column, or nullptr.
+static BYTE* Component(BYTE* entity, DWORD column, DWORD table)
+{
+    DWORD id = 0, stride = 0; WORD slot = 0xFFFF; BYTE *index = nullptr, *tables = nullptr; UINT64 base = 0, size = 0;
+    if (!SafeCopy(&id, entity + 0x9C, 4) || (id & 0x3E0000) != 0x60000) return nullptr;
+    if (!SafeCopy(&stride, gameBase + CompStrideRva, 4) || !SafeCopy(&index, gameBase + CompIndexRva, 8) || !index ||
+        !SafeCopy(&slot, index + ((UINT64)(id & 0x1FFFF) * stride + column) * 2, 2) || slot == 0xFFFF ||
+        !SafeCopy(&tables, gameBase + CompTablesRva, 8) || !tables ||
+        !SafeCopy(&base, tables + table, 8) || !SafeCopy(&size, tables + table + 8, 8) || !base) return nullptr;
+    return (BYTE*)(base + slot * size);
+}
+
+enum class Travel { Foot, Drive, Fly, Sail };
+struct Player { Travel travel; int wanted; };
+
+static Player ReadPlayer()
+{
+    Player pl{};
+    BYTE* ped = nullptr;
+    if (!SafeCopy(&ped, gameBase + PlayerPedRva, 8) || !ped) return pl;
+    if (BYTE* link = Component(ped, VehicleColumn, VehicleTable))
+    {
+        BYTE flags = 0; BYTE* vehicle = nullptr;
+        if (SafeCopy(&flags, link + 0x10, 1) && (flags & 0x20) && SafeCopy(&vehicle, link + 0x898, 8) && vehicle)
+        {
+            BYTE type = 0;  // CVehicle +0xFA: 1 plane, 5 heli, 6 blimp, 9..11 boats (what IS_PED_IN_ANY_BOAT reads)
+            SafeCopy(&type, vehicle + 0xFA, 1);
+            pl.travel = type == 1 || type == 5 || type == 6 ? Travel::Fly : type >= 9 && type <= 11 ? Travel::Sail : Travel::Drive;
+        }
+    }
+    if (BYTE* law = Component(ped, WantedColumn, WantedTable))
+        if (!SafeCopy(&pl.wanted, law + 0x5F2C, 4) || pl.wanted < 0 || pl.wanted > 6) pl.wanted = 0;
+    return pl;
+}
+
 // details = line 2 (doing), state = line 3 (who).
 struct Presence { std::string details, state; const char* image; const char* imageText; };
 
@@ -140,7 +186,14 @@ static Presence Read()
 {
     char who = gameBase ? Character() : 0;
     if (!who) return { MenuText, "", "", "" }; // no protagonist yet = main menu (or a loading screen)
-    Presence p{ ExploringText, who == 'J' ? JasonText : LuciaText, who == 'J' ? JasonImage : LuciaImage, who == 'J' ? JasonName : LuciaName };
+    Presence p{ "", who == 'J' ? JasonText : LuciaText, who == 'J' ? JasonImage : LuciaImage, who == 'J' ? JasonName : LuciaName };
+    Player pl = ReadPlayer();
+    p.details = pl.travel == Travel::Fly ? FlyingText : pl.travel == Travel::Sail ? SailingText : pl.travel == Travel::Drive ? DrivingText : ExploringText;
+    if (pl.wanted > 0)
+    {
+        std::string stars; for (int i = 0; i < pl.wanted; i++) stars += StarText;
+        char b[256]; snprintf(b, sizeof b, WantedFormat, p.state.c_str(), stars.c_str()); p.state = b;
+    }
     BYTE onMission = 0;
     if (missionFlag && SafeCopy(&onMission, missionFlag, 1) && onMission)
     {
@@ -243,7 +296,7 @@ static long long ProcessStartUnixMs()
 static DWORD WINAPI Run(LPVOID)
 {
     Log("started");
-    if (Joaat("WORLD") != 0x9099ABE4) Log("BUG: joaat self-check failed, zone and mission names won't match");
+    if (Joaat("WORLD") != 0x9099ABE4) Log("BUG: joaat self-check failed, mission names won't match");
     long long start = ProcessStartUnixMs();
     std::string shown = "\n"; // impossible value, so the first pass always sends
     DWORD lastSend = 0;

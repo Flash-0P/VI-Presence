@@ -6,7 +6,8 @@
 
 **Discord Rich Presence for GTA VI.**
 
-Shows your friends what you're up to in Leonida: the mission you're on, and whether you're playing as Jason or Lucia.
+Shows your friends what you're up to in Leonida: the mission you're on, whether you're driving, flying or sailing,
+your wanted stars, and whether you're playing as Jason or Lucia.
 It's one small DLL with no other mods needed.
 
 [**Download**](https://github.com/IkBrian/VI-Presence/releases/latest) ·
@@ -27,7 +28,7 @@ It's one small DLL with no other mods needed.
 </div>
 
 > [!IMPORTANT]
-> The live game info (character and missions) needs the Xbox Series ("Scarlett") build **1.0.2.1**. On any other
+> The live game info (character, missions, vehicle and wanted level) needs the Xbox Series ("Scarlett") build **1.0.2.1**. On any other
 > build, VI-Presence still shows that you're playing GTA VI, with a timer.
 >
 > It works with any runner that runs this build and can load a DLL into the game.
@@ -46,10 +47,15 @@ To remove it, close the game and delete `VI-Presence.dll` from the `mods` folder
 | In the game | Line 2 | Line 3 | Corner icon |
 | --- | --- | --- | --- |
 | Main menu / loading | In the main menu | | |
-| Free roam | Exploring Leonida | Playing as Jason / Lucia | Jason / Lucia |
+| Free roam, on foot | Exploring Leonida | Playing as Jason / Lucia | Jason / Lucia |
+| In a car, bike or quad | Driving through Leonida | Playing as Jason / Lucia | Jason / Lucia |
+| In a plane, helicopter or blimp | Flying through Leonida | Playing as Jason / Lucia | Jason / Lucia |
+| In a boat or canoe | Sailing through Leonida | Playing as Jason / Lucia | Jason / Lucia |
+| Wanted | *(as above)* | Playing as Lucia · ★★★ | Jason / Lucia |
 | Mission | Mission: *name* | Playing as Jason / Lucia | Jason / Lucia |
 
 - **Character switch:** the status and icon follow you within about 2 seconds of switching between Jason and Lucia.
+- **Wanted stars:** while you're wanted, line 3 shows one ★ per star. They go away when you lose the cops.
 - **Mission names:** 105 story missions are known by name. Any other mission shows as *On a mission*.
 - **Timer:** counts from when you started the game.
 - **Closing:** your status clears as soon as you close the game.
@@ -57,8 +63,9 @@ To remove it, close the game and delete `VI-Presence.dll` from the `mods` folder
 ## Safe by design
 
 - **Read-only:** it only reads game memory. It never writes to the game, hooks it or calls game code.
-- **Checked reads:** before trusting an address, it checks that the game's own instructions at that spot are exactly as
-  expected. If anything doesn't match, it falls back to the basic presence instead of guessing.
+- **Checked reads:** it only uses its game addresses when the game file is exactly build 1.0.2.1, and every read is
+  guarded so a bad address can't crash the game. For the character and mission reads it also checks that the game's
+  own instructions are exactly as expected. If anything doesn't match, it falls back to the basic presence.
 - **Local only:** it talks to Discord through the Discord app on your PC. It has no internet code of its own and
   collects nothing.
 - **Logging:** a log is written to `mods\VI-Presence.log`.
@@ -80,10 +87,6 @@ build.bat
 
 All the text, images and the Discord app ID are settings at the top of [`VI-Presence.cpp`](VI-Presence.cpp).
 Mission titles live in [`missions.h`](missions.h).
-
-## Roadmap
-
-- [ ] *Exploring [city]*: the area you're in (Vice City, Hamlet, Key Lento…)
 
 ## Credits
 
