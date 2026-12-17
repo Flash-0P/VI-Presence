@@ -1,4 +1,4 @@
-// VI-Presence: VODKA mod that shows GTA VI Rich Presence on Discord.
+// VI-Presence: GTA VI mod that shows GTA VI Rich Presence on Discord.
 // Drop VI-Presence.dll into the "mods" folder beside vodka.exe. Edit settings below, then run build.bat.
 // Game memory layout (GTA VI 1.0.2.1) comes from VISE research (MIT): https://github.com/letilav0/VISE
 #include <windows.h>

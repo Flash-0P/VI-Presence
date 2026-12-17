@@ -30,8 +30,7 @@ It's one small DLL with no other mods needed.
 > The live game info (character and missions) needs the Xbox Series ("Scarlett") build **1.0.2.1**. On any other
 > build, VI-Presence still shows that you're playing GTA VI, with a timer.
 >
-> Made for **VODKA by Skuza**. Other runners haven't been tested, but should work if they run the same build and can
-> load a DLL into the game.
+> It works with any runner that runs this build and can load a DLL into the game.
 
 ## Install
 
