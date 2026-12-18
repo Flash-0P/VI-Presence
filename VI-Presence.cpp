@@ -30,12 +30,11 @@ static Setting Settings[] = {
         ";   character   Playing as Jason / Playing as Lucia\r\n"
         ";   stars       your wanted stars, e.g. \xE2\x98\x85\xE2\x98\x85\xE2\x98\x85 (shows nothing while you're not wanted)\r\n"
         ";   time        the in-game clock, e.g. 14:05 (see TimeFormat below)\r\n"
-        ";   weather     the weather, e.g. Sunny or Thunderstorm\r\n"
         ";   your text   anything else is shown exactly as you type it\r\n"
         ";\r\n"
         "; Examples:\r\n"
         ";   Line3=character             Playing as Lucia (wanted stars hidden)\r\n"
-        ";   Line3=time+weather          14:05 \xC2\xB7 Sunny\r\n"
+        ";   Line3=character+time        Playing as Lucia \xC2\xB7 14:05\r\n"
         ";   Line2=activity+time         Driving through Leonida \xC2\xB7 14:05\r\n"
         ";   Line3=Cruising with the crew\r\n"
         ";   Line3=                      (nothing after =) hides the line\r\n"
@@ -64,13 +63,6 @@ static const std::string& Get(const char* key)
     for (auto& s : Settings) if (!strcmp(s.key, key)) return s.value;
     static const std::string none; return none;
 }
-// Weather type hashes the game uses, with display names. Unknown ones are logged so they can be added here.
-static const char* WeatherNames[][2] = {
-    { "EXTRASUNNY", "Sunny" }, { "CLEAR", "Clear skies" }, { "CLOUDS", "Cloudy" }, { "OVERCAST", "Overcast" },
-    { "SMOG", "Smoggy" }, { "FOGGY", "Foggy" }, { "CLEARING", "Clearing up" }, { "RAIN", "Rainy" },
-    { "THUNDER", "Thunderstorm" }, { "HAIL", "Hail" }, { "SNOW", "Snowy" }, { "HURRICANE", "Hurricane" },
-    { "STORM", "Stormy" }, { "DRIZZLE", "Drizzle" }, { "WINDY", "Windy" }, { "HAZE", "Hazy" }, { "HUMID", "Humid" },
-};
 // ------------------
 
 // ---- game memory (only for this exact game build; other builds get the basic presence) ----
@@ -88,13 +80,10 @@ static const DWORD VehicleColumn = 0x47, VehicleTable = 0x470; // ped's vehicle 
 static const DWORD WantedColumn  = 0x4A, WantedTable  = 0x4A0; // ped's law data: +0x5F2C = wanted level 0..6 (GET_PLAYER_WANTED_LEVEL)
 static const DWORD ClockHoursRva   = 0x03CE3130; // behind GET_CLOCK_HOURS: mov eax,[rip+d]; ret
 static const DWORD ClockMinutesRva = 0x03CE3120; // behind GET_CLOCK_MINUTES: same shape
-static const DWORD WeatherStateRva = 0x03EAF0F0; // behind GET_CURR_WEATHER_STATE: prev index, type table (stride 0x38, +0 hash), next index, blend
-static const DWORD WeatherFindRva  = 0x01CD5210; // CWeather::FindWeatherTypeIndex: at +0x28 mov edx,[rip+d] = weather type count
 static BYTE* gameBase;
 static BYTE* partnerMgrPtr; // address of the g_PlayerStoryMgr pointer
 static BYTE* missionFlag;   // u8, non-zero while a mission runs
 static BYTE *clockHours, *clockMinutes;                                    // i32 each
-static BYTE *weatherPrev, *weatherNext, *weatherBlend, *weatherTable, *weatherCount; // u32, u32, f32, ptr, u32
 #include "missions.h"
 // ------------------
 
@@ -165,23 +154,8 @@ static void ResolveGame(BYTE* base)
     {
         clockHours = rip(h, 2, 6); clockMinutes = rip(m, 2, 6);
     }
-    static const BYTE weatherCode[53] = { 0x8B,0x05,0,0,0,0, 0x4C,0x8B,0x0D,0,0,0,0, 0x48,0x6B,0xC0,0x38, 0x41,0x8B,0x04,0x01, 0x89,0x01,
-        0x8B,0x05,0,0,0,0, 0x48,0x6B,0xC0,0x38, 0x41,0x8B,0x04,0x01, 0x89,0x02, 0xC5,0xFA,0x10,0x05,0,0,0,0, 0xC4,0xC1,0x7A,0x11,0x00, 0xC3 };
-    static const int weatherDisp[] = { 2, 9, 25, 43 };  // where the 4 rip offsets sit; they differ per build, the rest must match
-    BYTE w[53], f[6]; BYTE* ws = base + WeatherStateRva; BYTE* wf = base + WeatherFindRva + 0x28;
-    bool same = SafeCopy(w, ws, 53) && SafeCopy(f, wf, 6) && f[0] == 0x8B && f[1] == 0x15;
-    for (int i = 0; same && i < 53; i++)
-    {
-        bool disp = false; for (int d : weatherDisp) disp |= i >= d && i < d + 4;
-        same = disp || w[i] == weatherCode[i];
-    }
-    if (same)
-    {
-        weatherPrev = rip(ws, 2, 6); weatherTable = rip(ws, 9, 13); weatherNext = rip(ws, 25, 29);
-        weatherBlend = rip(ws, 43, 47); weatherCount = rip(wf, 2, 6);
-    }
     Log(std::string("game found; character ") + (partnerMgrPtr ? "ok" : "NOT matched") + ", mission flag " + (missionFlag ? "ok" : "NOT matched")
-        + ", clock " + (clockHours ? "ok" : "NOT matched") + ", weather " + (weatherPrev ? "ok" : "NOT matched"));
+        + ", clock " + (clockHours ? "ok" : "NOT matched"));
 }
 
 // The game stores the *partner* protagonist; the one you play is the other one. 'J', 'L' or 0.
@@ -264,26 +238,6 @@ static std::string ClockText()
     return b;
 }
 
-// Display name of the weather that's mostly showing, or "" if unknown.
-static std::string WeatherText()
-{
-    DWORD prev = 0, next = 0, count = 0, hash = 0; float blend = 0; BYTE* table = nullptr;
-    if (!weatherPrev || !SafeCopy(&prev, weatherPrev, 4) || !SafeCopy(&next, weatherNext, 4) || !SafeCopy(&blend, weatherBlend, 4) ||
-        !SafeCopy(&count, weatherCount, 4) || !SafeCopy(&table, weatherTable, 8) || !table) return "";
-    DWORD idx = blend >= 0.5f ? next : prev;  // blend goes 0..1 from prev to next
-    if (idx >= count || count > 256 || !SafeCopy(&hash, table + idx * 0x38, 4)) return "";
-    static bool listed;  // once per game: every weather type the game loaded, so unknown ones can be named
-    if (!listed)
-    {
-        listed = true; std::string all; char b[16];
-        for (DWORD i = 0, h = 0; i < count; i++) if (SafeCopy(&h, table + i * 0x38, 4)) { snprintf(b, sizeof b, " 0x%08X", h); all += b; }
-        Log("weather types:" + all);
-    }
-    for (auto& w : WeatherNames) if (Joaat(w[0]) == hash) return w[1];
-    static DWORD loggedHash;
-    if (hash != loggedHash) { loggedHash = hash; char b[64]; snprintf(b, sizeof b, "unknown weather hash 0x%08X", hash); Log(b); }
-    return "";
-}
 
 // Builds one line from a setting like "character+stars": known parts are filled in, anything else is shown as typed.
 static std::string BuildLine(const std::string& spec, const std::string& activity, const std::string& character, int wanted)
@@ -295,8 +249,7 @@ static std::string BuildLine(const std::string& spec, const std::string& activit
         while (!part.empty() && part.back() == ' ') part.pop_back();   // allow "character + stars"
         while (!part.empty() && part[0] == ' ') part.erase(0, 1);
         std::string k = part; for (char& c : k) if (c >= 'A' && c <= 'Z') c += 32;
-        std::string text = k == "activity" ? activity : k == "character" ? character : k == "time" ? ClockText()
-            : k == "weather" ? WeatherText() : part;
+        std::string text = k == "activity" ? activity : k == "character" ? character : k == "time" ? ClockText() : part;
         if (k == "stars") { text.clear(); for (int s = 0; s < wanted; s++) text += Get("StarText"); }
         if (!text.empty()) out += (out.empty() ? "" : Get("Separator")) + text;
         part.clear();

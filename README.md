@@ -76,7 +76,6 @@ then restart the game.
 | `character` | Playing as Jason / Lucia |
 | `stars` | Your wanted stars (nothing while you're not wanted) |
 | `time` | The in-game clock, e.g. 14:05 (or 2:05 PM with `TimeFormat=12h`) |
-| `weather` | The weather, e.g. Sunny or Thunderstorm |
 | anything else | Your own text, shown as you typed it |
 
 ```ini
@@ -89,7 +88,7 @@ Line3=character+stars
 Some examples:
 
 - `Line3=character` hides the wanted stars.
-- `Line3=time+weather` swaps *Playing as Lucia* for *14:05 · Sunny*.
+- `Line3=character+time` shows *Playing as Lucia · 14:05*.
 - `Line2=activity+stars` and `Line3=Cruising with the crew` put the stars on line 2 and your own text on line 3.
 - An empty `Line3=` hides line 3.
 
@@ -101,7 +100,7 @@ Some examples:
 
 - **Read-only:** it only reads game memory. It never writes to the game, hooks it or calls game code.
 - **Checked reads:** it only uses its game addresses when the game file is exactly build 1.0.2.1, and every read is
-  guarded so a bad address can't crash the game. For the character, mission, clock and weather reads it also checks that the game's
+  guarded so a bad address can't crash the game. For the character, mission and clock reads it also checks that the game's
   own instructions are exactly as expected. If anything doesn't match, it falls back to the basic presence.
 - **Local only:** it talks to Discord through the Discord app on your PC. It has no internet code of its own and
   collects nothing.
