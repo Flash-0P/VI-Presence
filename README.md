@@ -1,21 +1,13 @@
 <div align="center">
 
-<img src="images/lucia.png" width="88" alt="Lucia"> <img src="images/jason.png" width="88" alt="Jason">
+<img src="docs/modpage/banner.png" width="100%" alt="VI-Presence: Discord Rich Presence for GTA VI">
 
-# VI-Presence
+### Show your friends what you're up to in Leonida
 
-**Discord Rich Presence for GTA VI.**
+The mission you're on, whether you're driving, flying or sailing, your wanted stars, and whether you're playing as
+Jason or Lucia, live on your Discord profile.
 
-Shows your friends what you're up to in Leonida: the mission you're on, whether you're driving, flying or sailing,
-your wanted stars, and whether you're playing as Jason or Lucia. You choose what your status shows.
-It's one small DLL with no other mods needed.
-
-[**Download**](https://github.com/IkBrian/VI-Presence/releases/latest) ·
-[Install](#install) ·
-[What it shows](#what-it-shows) ·
-[Settings](#settings) ·
-[Coming soon](#coming-soon) ·
-[More mods](#more-gta-vi-mods)
+<a href="https://github.com/IkBrian/VI-Presence/releases/latest"><img src="https://img.shields.io/badge/Download-VI--Presence.dll-c9349b?style=for-the-badge&logo=discord&logoColor=white" alt="Download VI-Presence.dll"></a>
 
 [![Release](https://img.shields.io/github/v/release/IkBrian/VI-Presence?style=flat-square&color=c9349b&label=release)](https://github.com/IkBrian/VI-Presence/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/IkBrian/VI-Presence/total?style=flat-square&color=8e2a8c)](https://github.com/IkBrian/VI-Presence/releases)
@@ -23,19 +15,17 @@ It's one small DLL with no other mods needed.
 ![C++](https://img.shields.io/badge/C++-00599C?style=flat-square&logo=cplusplus&logoColor=white)
 ![Discord](https://img.shields.io/badge/Discord_RPC-5865F2?style=flat-square&logo=discord&logoColor=white)
 
-<img src="docs/modpage/banner.png" width="720" alt="VI-Presence: Discord Rich Presence for GTA VI">
+**[Install](#install)** · **[What it shows](#what-it-shows)** · **[Settings](#settings)** ·
+**[Coming soon](#coming-soon)** · **[More mods](#more-gta-vi-mods)**
 
-<img src="docs/preview-lucia.png" width="270" alt="Driving through Leonida, playing as Lucia with three wanted stars">
-<img src="docs/preview-sailing.png" width="270" alt="Sailing through Leonida, playing as Jason with six wanted stars">
-<img src="docs/preview-flying.png" width="270" alt="Flying through Leonida, playing as Lucia">
-<img src="docs/preview-time-exploring.png" width="270" alt="Exploring Leonida at 14:05, playing as Jason">
-<img src="docs/preview-time-mission.png" width="270" alt="Mission: Credit Check at 10:15, playing as Jason">
-<img src="docs/preview-time-mission-wanted.png" width="270" alt="Mission: Bird in the Hand, playing as Lucia at 11:40 PM with four wanted stars">
-<img src="docs/preview-time-sailing.png" width="270" alt="Sailing through Leonida, 6:15 AM with two wanted stars">
-<img src="docs/preview-time-flying.png" width="270" alt="Flying through Leonida at 19:30, Sunset flight with the crew">
-<img src="docs/preview-time-driving.png" width="270" alt="Driving through Leonida, Late night cruise at 02:47">
-
-<sub>Preview mockups of the Discord card: the defaults on top, then a few ways to <a href="#settings">set it up</a> with the in-game time and your own text.</sub>
+<table>
+<tr>
+<td align="center" width="25%">🧩<br><b>One DLL</b><br><sub>Drop it in, no other mods needed</sub></td>
+<td align="center" width="25%">🔒<br><b>Read-only</b><br><sub>Never writes to or hooks the game</sub></td>
+<td align="center" width="25%">✏️<br><b>Your text</b><br><sub>Change every line, live, from an .ini</sub></td>
+<td align="center" width="25%">💜<br><b>Free</b><br><sub>Open source under MIT</sub></td>
+</tr>
+</table>
 
 </div>
 
@@ -45,12 +35,37 @@ It's one small DLL with no other mods needed.
 >
 > It works with any runner that runs this build and can load a DLL into the game.
 
+## Your Discord card
+
+<table>
+<tr>
+<td align="center"><img src="docs/preview-lucia.png" width="270" alt="Driving through Leonida, playing as Lucia with three wanted stars"><br><sub><b>Driving</b>, with wanted stars</sub></td>
+<td align="center"><img src="docs/preview-sailing.png" width="270" alt="Sailing through Leonida, playing as Jason with six wanted stars"><br><sub><b>Sailing</b>, six stars</sub></td>
+<td align="center"><img src="docs/preview-flying.png" width="270" alt="Flying through Leonida, playing as Lucia"><br><sub><b>Flying</b></sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/preview-time-exploring.png" width="270" alt="Exploring Leonida at 14:05, playing as Jason"><br><sub>With the <b>in-game clock</b></sub></td>
+<td align="center"><img src="docs/preview-time-mission.png" width="270" alt="Mission: Credit Check at 10:15, playing as Jason"><br><sub><b>Mission</b> names</sub></td>
+<td align="center"><img src="docs/preview-time-mission-wanted.png" width="270" alt="Mission: Bird in the Hand, playing as Lucia at 11:40 PM with four wanted stars"><br><sub>Mission, <b>12-hour clock</b> and stars</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/preview-time-sailing.png" width="270" alt="Sailing through Leonida, 6:15 AM with two wanted stars"><br><sub>Clock and stars on one line</sub></td>
+<td align="center"><img src="docs/preview-time-flying.png" width="270" alt="Flying through Leonida at 19:30, Sunset flight with the crew"><br><sub>Your <b>own text</b></sub></td>
+<td align="center"><img src="docs/preview-time-driving.png" width="270" alt="Driving through Leonida, Late night cruise at 02:47"><br><sub>Your own text and the clock</sub></td>
+</tr>
+</table>
+
+<p align="center"><sub>Preview mockups of the Discord card: the defaults on top, then a few ways to <a href="#settings">set it up</a>.</sub></p>
+
 ## Install
 
-1. Download `VI-Presence.dll` from the [latest release](https://github.com/IkBrian/VI-Presence/releases/latest).
-2. Put it in your runner's `mods` folder.
-3. Have the **Discord desktop app** open, with *Settings → Activity Privacy → Share your detected activities* on.
-4. Start the game as usual. Your status appears within a few seconds.
+> [!TIP]
+> Three steps, about a minute.
+
+1. **Download** `VI-Presence.dll` from the [latest release](https://github.com/IkBrian/VI-Presence/releases/latest).
+2. **Drop it** in your runner's `mods` folder.
+3. **Play.** Have the **Discord desktop app** open, with *Settings → Activity Privacy → Share your detected activities* on,
+   and start the game as usual. Your status appears within a few seconds.
 
 To remove it, close the game and delete `VI-Presence.dll` (and `VI-Presence.ini`, if you like) from the `mods` folder.
 
@@ -60,13 +75,13 @@ With the default settings:
 
 | In the game | Line 2 | Line 3 | Corner icon |
 | --- | --- | --- | --- |
-| Main menu / loading | In the main menu | | |
-| Free roam, on foot | Exploring Leonida | Playing as Jason / Lucia | Jason / Lucia |
-| In a car, bike or quad | Driving through Leonida | Playing as Jason / Lucia | Jason / Lucia |
-| In a plane, helicopter or blimp | Flying through Leonida | Playing as Jason / Lucia | Jason / Lucia |
-| In a boat or canoe | Sailing through Leonida | Playing as Jason / Lucia | Jason / Lucia |
-| Wanted | *(as above)* | Playing as Lucia · ★★★ | Jason / Lucia |
-| Mission | Mission: *name* | Playing as Jason / Lucia | Jason / Lucia |
+| 🏠 Main menu / loading | In the main menu | | |
+| 🚶 Free roam, on foot | Exploring Leonida | Playing as Jason / Lucia | Jason / Lucia |
+| 🚗 In a car, bike or quad | Driving through Leonida | Playing as Jason / Lucia | Jason / Lucia |
+| 🚁 In a plane, helicopter or blimp | Flying through Leonida | Playing as Jason / Lucia | Jason / Lucia |
+| 🚤 In a boat or canoe | Sailing through Leonida | Playing as Jason / Lucia | Jason / Lucia |
+| 🚨 Wanted | *(as above)* | Playing as Lucia · ★★★ | Jason / Lucia |
+| 🎯 Mission | Mission: *name* | Playing as Jason / Lucia | Jason / Lucia |
 
 - **Character switch:** the status and icon follow you within about 2 seconds of switching between Jason and Lucia.
 - **Wanted stars:** while you're wanted, line 3 shows one ★ per star. They go away when you lose the cops.
@@ -121,9 +136,12 @@ More ideas:
 - `Line3=character+time` shows *Playing as Lucia · 14:05*.
 - `Line2=activity+stars` puts the stars next to what you're doing.
 
-### The default settings
+<details>
+<summary><b>The full default <code>VI-Presence.ini</code></b></summary>
 
-This is the `VI-Presence.ini` you get on first run (the notes are left out here):
+<br>
+
+This is the file you get on first run (the notes are left out here):
 
 ```ini
 [Lines]
@@ -156,11 +174,15 @@ Button2Url=
 - **`[Buttons]`** sets up to two buttons. The URL must start with `https://`. To remove the *Get VI-Presence* button,
   leave its label empty: `Button1Label=`.
 
+</details>
+
 ## Coming soon
 
-- **Region names:** *Exploring Vice City* or *Driving through Hamlet* instead of *Leonida*.
-- **Weather:** a `weather` part for your status, e.g. *Sunny* or *Thunderstorm*.
-- **Story progression:** a part that shows how far you are in the story.
+| | |
+| --- | --- |
+| 🗺️ **Region names** | *Exploring Vice City* or *Driving through Hamlet* instead of *Leonida* |
+| ⛅ **Weather** | A `weather` part for your status, e.g. *Sunny* or *Thunderstorm* |
+| 📖 **Story progression** | A part that shows how far you are in the story |
 
 ## Safe by design
 
@@ -172,7 +194,12 @@ Button2Url=
   collects nothing.
 - **Logging:** a log is written to `mods\VI-Presence.log`.
 
-## Build from source
+## For developers
+
+<details>
+<summary><b>Build from source</b></summary>
+
+<br>
 
 You need Visual Studio (or the Build Tools) with the **C++ desktop** workload.
 
@@ -190,26 +217,38 @@ build.bat
 The default settings, the images and the Discord app ID are at the top of [`VI-Presence.cpp`](VI-Presence.cpp).
 Mission titles live in [`missions.h`](missions.h).
 
+</details>
+
+<div align="center">
+
 ## More GTA VI mods
 
-All free, open source and made to work together on game build 1.0.2.1.
+<sub>All free and open source, and they work together on game build 1.0.2.1.</sub>
 
 <table>
 <tr>
 <td align="center" width="33%" valign="top">
-<a href="https://github.com/IkBrian/VI-Trainer"><img src="https://raw.githubusercontent.com/IkBrian/VI-Trainer/main/docs/store/icon.png" width="80" alt="VI Trainer icon"><br><b>VI Trainer</b></a><br>
-<sub>God mode, noclip, 329 vehicles, 106 weapons, a gravity gun and teleports</sub><br><sub><a href="https://github.com/IkBrian/VI-Trainer/releases/latest">Download</a></sub>
+<a href="https://github.com/IkBrian/VI-Trainer"><img src="https://raw.githubusercontent.com/IkBrian/VI-Trainer/main/docs/store/banner.png" alt="VI Trainer"></a><br>
+<b><a href="https://github.com/IkBrian/VI-Trainer">VI Trainer</a></b><br>
+<sub>God mode, noclip, 329 vehicles, 106 weapons, a gravity gun and teleports</sub><br><br>
+<a href="https://github.com/IkBrian/VI-Trainer/releases/latest"><img src="https://img.shields.io/badge/Download-c9349b?style=flat-square" alt="Download VI Trainer"></a>
 </td>
 <td align="center" width="33%" valign="top">
-<a href="https://github.com/IkBrian/VI-Presence"><img src="docs/modpage/icon.png" width="80" alt="VI-Presence icon"><br><b>VI-Presence</b></a><br>
-<sub>Discord Rich Presence: your mission, vehicle, wanted stars and character</sub><br><sub><i>you're here</i></sub>
+<a href="https://github.com/IkBrian/VI-Presence"><img src="docs/modpage/banner.png" alt="VI-Presence"></a><br>
+<b>VI-Presence</b><br>
+<sub>Discord Rich Presence: your mission, vehicle, wanted stars and character</sub><br><br>
+<img src="https://img.shields.io/badge/you're_here-555?style=flat-square" alt="You're here">
 </td>
 <td align="center" width="33%" valign="top">
-<a href="https://github.com/IkBrian/VI-CopBlips"><img src="https://raw.githubusercontent.com/IkBrian/VI-CopBlips/main/docs/modpage/icon.png" width="80" alt="VI-CopBlips icon"><br><b>VI-CopBlips</b></a><br>
-<sub>Red and blue flashing cop dots back on the minimap</sub><br><sub><a href="https://github.com/IkBrian/VI-CopBlips/releases/latest">Download</a></sub>
+<a href="https://github.com/IkBrian/VI-CopBlips"><img src="https://raw.githubusercontent.com/IkBrian/VI-CopBlips/main/docs/modpage/banner.png" alt="VI-CopBlips"></a><br>
+<b><a href="https://github.com/IkBrian/VI-CopBlips">VI-CopBlips</a></b><br>
+<sub>Red and blue flashing cop dots back on the minimap</sub><br><br>
+<a href="https://github.com/IkBrian/VI-CopBlips/releases/latest"><img src="https://img.shields.io/badge/Download-c9349b?style=flat-square" alt="Download VI-CopBlips"></a>
 </td>
 </tr>
 </table>
+
+</div>
 
 ## Credits
 
@@ -217,11 +256,14 @@ All free, open source and made to work together on game build 1.0.2.1.
   [`THIRD_PARTY_NOTICES.txt`](THIRD_PARTY_NOTICES.txt).
 - Made by **[IkBrian](https://github.com/IkBrian)**.
 
+---
+
+<div align="center">
+
+<sub>Released under the <a href="LICENSE">MIT License</a>.</sub><br>
 <sub>VI-Presence is a fan project and isn't affiliated with Rockstar Games or Take-Two Interactive. Grand Theft Auto,
 GTA VI and the character art are trademarks and © of Rockstar Games.</sub>
 
-## License
-
-[MIT](LICENSE)
-
 <sub>PortWatch verification: portwatch-verify-m6642jpaqcep</sub>
+
+</div>
