@@ -36,7 +36,7 @@ static Setting Settings[] = {
     { "Text", "JasonText", "", "Playing as Jason", "character while playing Jason." },
     { "Text", "LuciaText", "", "Playing as Lucia", "character while playing Lucia." },
     { "Text", "StarText", "", "\xE2\x98\x85", "stars: shown once per wanted star." },
-    { "Buttons", "Button1Label", "", "Get VI-Presence", "Up to 2 buttons on your card (others see them, you don't). Label up to 32 characters, URL must start with https://.\r\n; Leave the label empty to remove a button." },
+    { "Buttons", "Button1Label", "", "Get VI-Presence", "Up to 2 buttons on your card (others see them, you don't). Label up to 32 characters, URL must start with https://.\r\n; To remove the Get VI-Presence button, empty its label: Button1Label=" },
     { "Buttons", "Button1Url", "", "https://github.com/IkBrian/VI-Presence", nullptr },
     { "Buttons", "Button2Label", "", "", nullptr },
     { "Buttons", "Button2Url", "", "", nullptr },

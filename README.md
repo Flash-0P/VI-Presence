@@ -95,7 +95,7 @@ Some examples:
 
 **Change any text.** The `[Text]` section has every message, for example `ExploringText=Exploring Leonida`.
 
-**Buttons.** `[Buttons]` sets up to two buttons. Leave a label empty to remove that button.
+**Buttons.** `[Buttons]` sets up to two buttons. To remove the *Get VI-Presence* button, leave its label empty: `Button1Label=`.
 
 ## Safe by design
 
