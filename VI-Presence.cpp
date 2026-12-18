@@ -22,8 +22,25 @@ static const DWORD RefreshMs     = 15000; // resend at least this often; also re
 // Each entry: ini key, the value in use, default, help line written above it in the ini.
 struct Setting { const char* section; const char* key; std::string value; const char* def; const char* help; };
 static Setting Settings[] = {
-    { "Lines", "Line2", "", "activity", "What line 2 shows. Join parts with +, e.g. activity+time. Parts: activity, character, stars, time, weather.\r\n; Anything else is shown as your own text, e.g. Line2=Cruising with friends. Leave empty to hide the line." },
-    { "Lines", "Line3", "", "character+stars", "What line 3 shows. Same parts as Line2. Remove +stars to hide your wanted stars." },
+    { "Lines", "Line2", "", "activity",
+        "What line 2 and line 3 of your Discord status show. Pick one or more of these parts, joined with +\r\n"
+        ";\r\n"
+        ";   activity    Exploring / Driving / Flying / Sailing through Leonida, or the mission you're on\r\n"
+        ";   character   Playing as Jason / Playing as Lucia\r\n"
+        ";   stars       your wanted stars, e.g. \xE2\x98\x85\xE2\x98\x85\xE2\x98\x85 (shows nothing while you're not wanted)\r\n"
+        ";   time        the in-game clock, e.g. 14:05 (see TimeFormat below)\r\n"
+        ";   weather     the weather, e.g. Sunny or Thunderstorm\r\n"
+        ";   your text   anything else is shown exactly as you type it\r\n"
+        ";\r\n"
+        "; Examples:\r\n"
+        ";   Line3=character             Playing as Lucia (wanted stars hidden)\r\n"
+        ";   Line3=time+weather          14:05 \xC2\xB7 Sunny\r\n"
+        ";   Line2=activity+time         Driving through Leonida \xC2\xB7 14:05\r\n"
+        ";   Line3=Cruising with the crew\r\n"
+        ";   Line3=                      (nothing after =) hides the line\r\n"
+        ";\r\n"
+        "; Line 2 (default: activity)" },
+    { "Lines", "Line3", "", "character+stars", "Line 3 (default: character+stars)" },
     { "Lines", "Separator", "", " \xC2\xB7 ", "Put between joined parts (a middle dot by default)." },
     { "Lines", "TimeFormat", "", "24h", "How 'time' shows the in-game clock: 24h (14:05) or 12h (2:05 PM)." },
     { "Text", "MenuText", "", "In the main menu", "Line 2 before you're in the game world." },
