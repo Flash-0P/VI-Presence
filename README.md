@@ -24,11 +24,14 @@ It's one small DLL with no other mods needed.
 <img src="docs/preview-lucia.png" width="270" alt="Driving through Leonida, playing as Lucia with three wanted stars">
 <img src="docs/preview-sailing.png" width="270" alt="Sailing through Leonida, playing as Jason with six wanted stars">
 <img src="docs/preview-flying.png" width="270" alt="Flying through Leonida, playing as Lucia">
-<img src="docs/preview-jason.png" width="270" alt="Mission: Credit Check, playing as Jason">
-<img src="docs/preview-exploring.png" width="270" alt="Exploring Leonida, playing as Jason">
-<img src="docs/preview-mission-wanted.png" width="270" alt="Mission: Bird in the Hand, playing as Lucia with four wanted stars">
+<img src="docs/preview-exploring.png" width="270" alt="Exploring Leonida at 14:05, playing as Jason">
+<img src="docs/preview-time-mission.png" width="270" alt="Mission: Credit Check at 10:15, playing as Jason">
+<img src="docs/preview-mission-wanted.png" width="270" alt="Mission: Bird in the Hand, playing as Lucia at 11:40 PM with four wanted stars">
+<img src="docs/preview-time-sailing.png" width="270" alt="Sailing through Leonida, 6:15 AM with two wanted stars">
+<img src="docs/preview-time-flying.png" width="270" alt="Flying through Leonida at 19:30, Sunset flight with the crew">
+<img src="docs/preview-time-driving.png" width="270" alt="Driving through Leonida, Late night cruise at 02:47">
 
-<sub>Preview mockups of the Discord card with the default settings.</sub>
+<sub>Preview mockups of the Discord card: the defaults on top, then a few ways to <a href="#settings">set it up</a> with the in-game time and your own text.</sub>
 
 </div>
 
