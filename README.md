@@ -61,12 +61,47 @@ To remove it, close the game and delete `VI-Presence.dll` from the `mods` folder
 - **Mission names:** 105 story missions are known by name. Any other mission shows as *On a mission*.
 - **Timer:** counts from when you started the game.
 - **Closing:** your status clears as soon as you close the game.
+- **Button:** your card has a *Get VI-Presence* button. Other people see it, you don't (that's how Discord works).
+
+## Settings
+
+The first time it runs, VI-Presence writes `mods\VI-Presence.ini`. Open it in Notepad, change what you like, save it,
+then restart the game.
+
+**Choose what lines 2 and 3 show.** Join parts with `+`:
+
+| Part | Shows |
+| --- | --- |
+| `activity` | Exploring / Driving / Flying / Sailing, or the mission you're on |
+| `character` | Playing as Jason / Lucia |
+| `stars` | Your wanted stars (nothing while you're not wanted) |
+| `time` | The in-game clock, e.g. 14:05 (or 2:05 PM with `TimeFormat=12h`) |
+| `weather` | The weather, e.g. Sunny or Thunderstorm |
+| anything else | Your own text, shown as you typed it |
+
+```ini
+[Lines]
+; the defaults; remove +stars to hide your wanted stars
+Line2=activity
+Line3=character+stars
+```
+
+Some examples:
+
+- `Line3=character` hides the wanted stars.
+- `Line3=time+weather` swaps *Playing as Lucia* for *14:05 · Sunny*.
+- `Line2=activity+stars` and `Line3=Cruising with the crew` put the stars on line 2 and your own text on line 3.
+- An empty `Line3=` hides line 3.
+
+**Change any text.** The `[Text]` section has every message, for example `ExploringText=Exploring Leonida`.
+
+**Buttons.** `[Buttons]` sets up to two buttons. Leave a label empty to remove that button.
 
 ## Safe by design
 
 - **Read-only:** it only reads game memory. It never writes to the game, hooks it or calls game code.
 - **Checked reads:** it only uses its game addresses when the game file is exactly build 1.0.2.1, and every read is
-  guarded so a bad address can't crash the game. For the character and mission reads it also checks that the game's
+  guarded so a bad address can't crash the game. For the character, mission, clock and weather reads it also checks that the game's
   own instructions are exactly as expected. If anything doesn't match, it falls back to the basic presence.
 - **Local only:** it talks to Discord through the Discord app on your PC. It has no internet code of its own and
   collects nothing.
