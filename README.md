@@ -21,6 +21,8 @@ It's one small DLL with no other mods needed.
 ![Discord](https://img.shields.io/badge/Discord_RPC-5865F2?style=flat-square&logo=discord&logoColor=white)
 
 <img src="docs/preview-lucia.png" width="420" alt="Driving through Leonida, playing as Lucia with three wanted stars">
+<img src="docs/preview-sailing.png" width="420" alt="Sailing through Leonida, playing as Jason with six wanted stars">
+<img src="docs/preview-flying.png" width="420" alt="Flying through Leonida, playing as Lucia">
 <img src="docs/preview-jason.png" width="420" alt="Mission: Credit Check, playing as Jason">
 
 <sub>Preview mockups of the Discord card.</sub>
