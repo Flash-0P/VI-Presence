@@ -20,7 +20,7 @@ It's one small DLL with no other mods needed.
 ![C++](https://img.shields.io/badge/C++-00599C?style=flat-square&logo=cplusplus&logoColor=white)
 ![Discord](https://img.shields.io/badge/Discord_RPC-5865F2?style=flat-square&logo=discord&logoColor=white)
 
-<img src="docs/preview-lucia.png" width="420" alt="Exploring Leonida, playing as Lucia">
+<img src="docs/preview-lucia.png" width="420" alt="Driving through Leonida, playing as Lucia with three wanted stars">
 <img src="docs/preview-jason.png" width="420" alt="Mission: Credit Check, playing as Jason">
 
 <sub>Preview mockups of the Discord card.</sub>
