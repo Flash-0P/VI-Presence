@@ -432,14 +432,16 @@ static long long ProcessStartUnixMs()
 }
 
 // Reads VI-Presence.ini (beside the DLL); writes it with the defaults first if it doesn't exist.
+static char path[MAX_PATH];   // the ini
+static FILETIME iniTime;      // its last-write time when it was read, to notice saves
 static void LoadSettings()
 {
-    char path[MAX_PATH]; strcpy_s(path, logPath);
+    strcpy_s(path, logPath);
     strcpy_s(strrchr(path, '.'), 5, ".ini");
     if (GetFileAttributesA(path) == INVALID_FILE_ATTRIBUTES)
     {
         // First line is a comment, so a UTF-8 BOM added by an editor can't break the first [section].
-        std::string ini = "; VI-Presence settings. Save this file, then restart the game to apply.\r\n", section;
+        std::string ini = "; VI-Presence settings. Changes apply a few seconds after you save this file.\r\n", section;
         for (auto& s : Settings)
         {
             if (section != s.section) { section = s.section; ini += "\r\n[" + section + "]\r\n"; }
@@ -456,6 +458,7 @@ static void LoadSettings()
         GetPrivateProfileStringA(s.section, s.key, s.def, b, sizeof b, path);
         s.value = b;
     }
+    WIN32_FILE_ATTRIBUTE_DATA a; if (GetFileAttributesExA(path, GetFileExInfoStandard, &a)) iniTime = a.ftLastWriteTime;
     Log("settings: Line2=" + Get("Line2") + ", Line3=" + Get("Line3"));
 }
 
@@ -479,6 +482,13 @@ static DWORD WINAPI Run(LPVOID)
     for (;;)
     {
         if (!gameBase && (gameBase = FindGame())) ResolveGame(gameBase);
+        WIN32_FILE_ATTRIBUTE_DATA a;
+        if (GetFileAttributesExA(path, GetFileExInfoStandard, &a) && CompareFileTime(&a.ftLastWriteTime, &iniTime))
+        {
+            Log("settings file saved, reloading");
+            LoadSettings();
+            shown = "\n";  // resend now, even if the lines didn't change (e.g. only a button did)
+        }
         Presence p = Read();
         std::string now = p.details + " | " + p.state;
         if (now != shown || GetTickCount() - lastSend >= RefreshMs)
