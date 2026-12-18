@@ -14,12 +14,16 @@ It's one small DLL with no other mods needed.
 [Install](#install) ·
 [What it shows](#what-it-shows) ·
 [Settings](#settings) ·
-[Coming soon](#coming-soon)
+[Coming soon](#coming-soon) ·
+[More mods](#more-gta-vi-mods)
 
 [![Release](https://img.shields.io/github/v/release/IkBrian/VI-Presence?style=flat-square&color=c9349b&label=release)](https://github.com/IkBrian/VI-Presence/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/IkBrian/VI-Presence/total?style=flat-square&color=8e2a8c)](https://github.com/IkBrian/VI-Presence/releases)
 [![License](https://img.shields.io/github/license/IkBrian/VI-Presence?style=flat-square&color=ff9b55)](LICENSE)
 ![C++](https://img.shields.io/badge/C++-00599C?style=flat-square&logo=cplusplus&logoColor=white)
 ![Discord](https://img.shields.io/badge/Discord_RPC-5865F2?style=flat-square&logo=discord&logoColor=white)
+
+<img src="docs/modpage/banner.png" width="720" alt="VI-Presence: Discord Rich Presence for GTA VI">
 
 <img src="docs/preview-lucia.png" width="270" alt="Driving through Leonida, playing as Lucia with three wanted stars">
 <img src="docs/preview-sailing.png" width="270" alt="Sailing through Leonida, playing as Jason with six wanted stars">
@@ -186,11 +190,32 @@ build.bat
 The default settings, the images and the Discord app ID are at the top of [`VI-Presence.cpp`](VI-Presence.cpp).
 Mission titles live in [`missions.h`](missions.h).
 
+## More GTA VI mods
+
+All free, open source and made to work together on game build 1.0.2.1.
+
+<table>
+<tr>
+<td align="center" width="33%" valign="top">
+<a href="https://github.com/IkBrian/VI-Trainer"><img src="https://raw.githubusercontent.com/IkBrian/VI-Trainer/main/docs/store/icon.png" width="80" alt="VI Trainer icon"><br><b>VI Trainer</b></a><br>
+<sub>God mode, noclip, 329 vehicles, 106 weapons, a gravity gun and teleports</sub><br><sub><a href="https://github.com/IkBrian/VI-Trainer/releases/latest">Download</a></sub>
+</td>
+<td align="center" width="33%" valign="top">
+<a href="https://github.com/IkBrian/VI-Presence"><img src="docs/modpage/icon.png" width="80" alt="VI-Presence icon"><br><b>VI-Presence</b></a><br>
+<sub>Discord Rich Presence: your mission, vehicle, wanted stars and character</sub><br><sub><i>you're here</i></sub>
+</td>
+<td align="center" width="33%" valign="top">
+<a href="https://github.com/IkBrian/VI-CopBlips"><img src="https://raw.githubusercontent.com/IkBrian/VI-CopBlips/main/docs/modpage/icon.png" width="80" alt="VI-CopBlips icon"><br><b>VI-CopBlips</b></a><br>
+<sub>Red and blue flashing cop dots back on the minimap</sub><br><sub><a href="https://github.com/IkBrian/VI-CopBlips/releases/latest">Download</a></sub>
+</td>
+</tr>
+</table>
+
 ## Credits
 
 - Game memory research and the mission list come from **[VISE](https://github.com/letilav0/VISE)** (MIT). See
   [`THIRD_PARTY_NOTICES.txt`](THIRD_PARTY_NOTICES.txt).
-- Made by **[IkBrian](https://github.com/IkBrian)**. Also see **[VI Trainer](https://github.com/IkBrian/VI-Trainer)**.
+- Made by **[IkBrian](https://github.com/IkBrian)**.
 
 <sub>VI-Presence is a fan project and isn't affiliated with Rockstar Games or Take-Two Interactive. Grand Theft Auto,
 GTA VI and the character art are trademarks and © of Rockstar Games.</sub>
