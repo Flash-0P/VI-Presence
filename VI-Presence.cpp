@@ -16,6 +16,7 @@ static const char* JasonName     = "Jason Duval";        // badge hover text
 static const char* LuciaName     = "Lucia Caminos";
 static const DWORD PollMs        = 2000;  // how often the game is checked for changes
 static const DWORD RefreshMs     = 15000; // resend at least this often; also reconnects after a Discord restart
+static const DWORD ClockMs       = 5000;  // the in-game clock moves ~1 minute per 2 s: resend it at most this often (Discord allows ~5 per 20 s)
 // ------------------
 
 // ---- player settings: VI-Presence.ini next to the DLL, written with these defaults on first run ----
@@ -251,8 +252,10 @@ static Player ReadPlayer()
 }
 
 // "14:05" / "2:05 PM", or "" if the clock can't be read.
+static bool clockHidden;  // set while building the clock-free key that decides what counts as a real change
 static std::string ClockText()
 {
+    if (clockHidden) return "";
     int h = -1, m = -1;
     if (!clockHours || !SafeCopy(&h, clockHours, 4) || !SafeCopy(&m, clockMinutes, 4) || h < 0 || h > 23 || m < 0 || m > 59) return "";
     char b[16];
@@ -269,6 +272,13 @@ static std::string WeatherText()
         !SafeCopy(&count, weatherCount, 4) || !SafeCopy(&table, weatherTable, 8) || !table) return "";
     DWORD idx = blend >= 0.5f ? next : prev;  // blend goes 0..1 from prev to next
     if (idx >= count || count > 256 || !SafeCopy(&hash, table + idx * 0x38, 4)) return "";
+    static bool listed;  // once per game: every weather type the game loaded, so unknown ones can be named
+    if (!listed)
+    {
+        listed = true; std::string all; char b[16];
+        for (DWORD i = 0, h = 0; i < count; i++) if (SafeCopy(&h, table + i * 0x38, 4)) { snprintf(b, sizeof b, " 0x%08X", h); all += b; }
+        Log("weather types:" + all);
+    }
     for (auto& w : WeatherNames) if (Joaat(w[0]) == hash) return w[1];
     static DWORD loggedHash;
     if (hash != loggedHash) { loggedHash = hash; char b[64]; snprintf(b, sizeof b, "unknown weather hash 0x%08X", hash); Log(b); }
@@ -295,12 +305,12 @@ static std::string BuildLine(const std::string& spec, const std::string& activit
 }
 
 // details = line 2, state = line 3.
-struct Presence { std::string details, state; const char* image; const char* imageText; };
+struct Presence { std::string details, state; const char* image; const char* imageText; std::string key; };  // key: the lines without the clock
 
 static Presence Read()
 {
     char who = gameBase ? Character() : 0;
-    if (!who) return { Get("MenuText"), "", "", "" }; // no protagonist yet = main menu (or a loading screen)
+    if (!who) return { Get("MenuText"), "", "", "", Get("MenuText") }; // no protagonist yet = main menu (or a loading screen)
     Player pl = ReadPlayer();
     std::string activity = Get(pl.travel == Travel::Fly ? "FlyingText" : pl.travel == Travel::Sail ? "SailingText"
         : pl.travel == Travel::Drive ? "DrivingText" : "ExploringText");
@@ -313,8 +323,12 @@ static Presence Read()
         if (*name && at != std::string::npos) activity.replace(at, 2, name);
     }
     const std::string& character = Get(who == 'J' ? "JasonText" : "LuciaText");
-    return { BuildLine(Get("Line2"), activity, character, pl.wanted), BuildLine(Get("Line3"), activity, character, pl.wanted),
-             who == 'J' ? JasonImage : LuciaImage, who == 'J' ? JasonName : LuciaName };
+    Presence p{ BuildLine(Get("Line2"), activity, character, pl.wanted), BuildLine(Get("Line3"), activity, character, pl.wanted),
+                who == 'J' ? JasonImage : LuciaImage, who == 'J' ? JasonName : LuciaName };
+    clockHidden = true;
+    p.key = BuildLine(Get("Line2"), activity, character, pl.wanted) + " | " + BuildLine(Get("Line3"), activity, character, pl.wanted);
+    clockHidden = false;
+    return p;
 }
 
 // ---------- Discord IPC ----------
@@ -477,7 +491,7 @@ static DWORD WINAPI Run(LPVOID)
         Log(ok ? "self-check ok" : "BUG: line builder self-check failed");
     }
     long long start = ProcessStartUnixMs();
-    std::string shown = "\n"; // impossible value, so the first pass always sends
+    std::string shown = "\n", shownKey = shown; // impossible values, so the first pass always sends
     DWORD lastSend = 0;
     for (;;)
     {
@@ -487,17 +501,18 @@ static DWORD WINAPI Run(LPVOID)
         {
             Log("settings file saved, reloading");
             LoadSettings();
-            shown = "\n";  // resend now, even if the lines didn't change (e.g. only a button did)
+            shownKey = "\n";  // resend now, even if the lines didn't change (e.g. only a button did)
         }
         Presence p = Read();
         std::string now = p.details + " | " + p.state;
-        if (now != shown || GetTickCount() - lastSend >= RefreshMs)
+        DWORD since = GetTickCount() - lastSend;
+        if (p.key != shownKey || (now != shown && since >= ClockMs) || since >= RefreshMs)
         {
             if (pipe == INVALID_HANDLE_VALUE) Connect();
             if (pipe != INVALID_HANDLE_VALUE && SendActivity(start, p))
             {
-                if (now != shown) Log("presence: " + now);
-                shown = now;
+                if (p.key != shownKey) Log("presence: " + now);  // clock-only changes aren't logged
+                shown = now; shownKey = p.key;
             }
             else Disconnect();
             lastSend = GetTickCount();
