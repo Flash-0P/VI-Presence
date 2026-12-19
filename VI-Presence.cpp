@@ -7,7 +7,7 @@
 
 // ---- fixed settings ----
 static const char* AppId         = "1445160676522856458"; // Discord app "Grand Theft Auto VI" (name + icon)
-static const char* Name          = "Grand Theft Auto VI (PC)"; // Discord may ignore this and show the app name
+static const char* Name          = "Grand Theft Auto VI"; // Discord may ignore this and show the app name
 static const char* LargeImage    = "https://cdn.discordapp.com/app-icons/1445160676522856458/251322eb2a778edc62ecce8d791e3701.png?size=512";
 static const char* LargeText     = "Grand Theft Auto VI";
 static const char* JasonImage    = "https://raw.githubusercontent.com/IkBrian/VI-Presence/main/images/jason.png"; // bottom-right badge while playing Jason: https:// URL of a jpg/png, "" = none
